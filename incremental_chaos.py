@@ -53,16 +53,25 @@ class Cell:
     def __init__(self,x,y,width,height,action,name):
         self.rect = pygame.Rect(x,y,width,height)
         self.name = name
+        self.player = False
         self.action = "none"
+        
 
     def draw(self):
         if self.action == "none":
             pass
+        if self.action == "fire":
+            pass
+
+    def player_track(self):
+        if player.rect.x > self.rect.x and player.rect.x < self.rect.x + 100:
+            if player.rect.y > self.rect.y and player.rect.y < self.rect.y + 100:
+                print(f"player is here. {self.name}")
 
 
 cells = []
 
-for i in range(1,7):
+for i in range(0,6):
     for j in range(1,7): 
         cells.append( Cell(j*100, i*100,100,100,"none",(j,i)) )
 
@@ -76,8 +85,10 @@ class Player:
         self.y = y
         self.color = color
         self.rect = pygame.Rect(x,y,width,hight)
+        self.center = [self.rect.x + width/2, self.rect.y + hight/2]
         self.moving = []
         self.dashing = False
+
 
     def draw(self):
         pygame.draw.rect(screen, self.color, self.rect)
@@ -93,11 +104,23 @@ class Player:
             if "down" in self.moving:
                 self.rect.y += 4
 
-player = Player(400,300,20,20,green, False,False)
-#classes
+        if self.rect.x < 100:
+            self.rect.x = 100
+        if self.rect.x > 680:
+            self.rect.x = 680
+
+        if self.rect.y < 0:
+            self.rect.y = 0
+        if self.rect.y > 580:
+            self.rect.y = 580
+
+player = Player(390,290,20,20,green, False,False)
 
 
 #loop
+
+timer = 0
+
 running = True
 while running:
     for event in pygame.event.get():
@@ -126,11 +149,18 @@ while running:
 
 
     screen.fill(black)
-    grid.draw()   
+    grid.draw()
+
+    for cell in cells:
+        cell.player_track()
+
+    
 
 
     player.draw()
     player.move()
+
+    timer += 1
     pygame.display.flip()
     clock.tick(fps)
 
