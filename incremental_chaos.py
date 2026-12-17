@@ -1,4 +1,5 @@
 import pygame
+import random
 
 w, h = 800, 600
 fps = 60
@@ -9,6 +10,7 @@ white = (255, 255, 255)
 grey = (178, 190, 181)
 darker_grey = (138, 150, 141)
 green = (0,155,0)
+orange = (250,156,28)
 
 pygame.init()
 screen = pygame.display.set_mode((w, h))
@@ -48,29 +50,64 @@ class Grid:
             pygame.draw.rect(screen, darker_grey, (100, y, 600, 2))
 
 grid = Grid(100,0,600,600,grey)
-
 class Cell:
     def __init__(self,x,y,width,height,action,name):
         self.rect = pygame.Rect(x,y,width,height)
         self.name = name
         self.player = False
         self.action = "none"
+
+        #event stuff
+        self.action_timer = 0
+
+        #fire
+        self.show_fire = True
+        self.show_fire_blast = False
+
         
 
-    def draw(self):
+    def draw(self,timer):
         if self.action == "none":
             pass
         if self.action == "fire":
-            pass
+             
+            if self.show_fire == True:
+                pygame.draw.rect(screen,orange,(self.rect.x,self.rect.y,self.rect.width,10))
+                pygame.draw.rect(screen,orange,(self.rect.x,self.rect.y,10,self.rect.width))
+                pygame.draw.rect(screen,orange,(self.rect.x,self.rect.y + 90,self.rect.width,10))
+                pygame.draw.rect(screen,orange,(self.rect.x + 90, self.rect.y, 10, self.rect.width))
 
+                pygame.draw.rect(screen,orange,(self.rect.x + 45, self.rect. y + 20, 10, 30))
+                pygame.draw.rect(screen,orange,(self.rect.x + 45, self.rect. y + 60, 10, 15))
+
+            if self.show_fire_blast == True:
+                pygame.draw.rect(screen,orange,(self.rect))
+
+            if timer >= self.action_timer + 10 and timer < self.action_timer + 20:
+                self.show_fire = False
+
+            if timer >= self.action_timer + 20 and timer < self.action_timer + 30:
+                self.show_fire = True
+
+            if timer >= self.action_timer + 30 and timer < self.action_timer + 40:
+                self.show_fire = False
+
+            if timer >= self.action_timer + 40 and timer < self.action_timer + 60:
+                self.show_fire_blast = True
+                
+                
+            if timer >= self.action_timer + 60:
+                self.show_fire_blast = False
+                self.show_fire = False
+                self.action = "none"
+            
     def player_track(self):
         if player.rect.x > self.rect.x and player.rect.x < self.rect.x + 100:
             if player.rect.y > self.rect.y and player.rect.y < self.rect.y + 100:
-                print(f"player is here. {self.name}")
+                pass #the player is here 
 
 
 cells = []
-
 for i in range(0,6):
     for j in range(1,7): 
         cells.append( Cell(j*100, i*100,100,100,"none",(j,i)) )
@@ -150,13 +187,19 @@ while running:
 
     screen.fill(black)
     grid.draw()
-
+    timer_every_second = (timer % 60 == 0)
     for cell in cells:
         cell.player_track()
+        cell.draw(timer)
 
+        if timer_every_second:
+            fire = random.choice(cells)
+            fire.action_timer = timer
+            fire.action = "fire"
+            break
+
+        
     
-
-
     player.draw()
     player.move()
 
@@ -164,5 +207,4 @@ while running:
     pygame.display.flip()
     clock.tick(fps)
 
-# --- Cleanup ---
 pygame.quit()
